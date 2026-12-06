@@ -1,28 +1,27 @@
-# opscheck
+#外壳检查
 
-> Go 运维巡检工具：并发 TCP 端口探测（磁盘巡检模块开发中）
+> Linux 巡检脚本：8 项指标 + 阈值告警 + crontab 定时执行
 
-## 项目背景
-途牛运维开发实习求职项目。目标：为 Linux 服务器提供轻量巡检能力，
-输出可被监控系统采集的结构化结果。
-
-## 功能
-- 并发探测指定主机的多个 TCP 端口，输出 UP / DOWN
-- 单端口探测超时 1s，goroutine 并发，总耗时 ≈ 1s（串行则 N 秒）
-
-## 环境
-- WSL2 Ubuntu 26.04 / Go 1.26
-- GOPROXY: goproxy.cn
+##shell检查
+磁盘 / 内存 / 负载 / CPU / TCP 连接数 / nginx 进程 / 80 端口 / 时间同步
 
 ## 用法
-go build -o opscheck .
-./opscheck -host 127.0.0.1 -ports 8080,9999,80
+chmod +x check.sh & ./check.sh
+
+## 定时执行
+crontab -e
+*/5 * * * * /home/xxx/code/sh/check.sh >> ~/ops.log 2>&1
+
+## 输出格式
+[OK]/[WARN] 统一格式，WARN 即告警，日志留痕供排查
 
 ## 真实输出
-（把你 Day1 验收时的 8 行输出粘进来，UP/DOWN 对照那组）
-
-## 实现要点
-- goroutine + sync.WaitGroup + 带缓冲 channel 收集结果
-- net.DialTimeout("tcp", addr, 1s)，defer Close 防 fd 泄漏
-- 结果按完成顺序返回（并发生效的证据）
+[确定]磁盘:1%
+[OK]内存:53%
+[OK]负载:0.16
+[OK]CPU:17%
+[OK]tcp_conn:10
+[OK]nginx_process:7
+[OK]port_80:向上
+[OK]time_sync:已同步
 
